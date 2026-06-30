@@ -2,7 +2,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { SignOutButton } from "./_components/sign-out-button"
 import Link from "next/link"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 import {
   MessageSquare,
   Zap,
@@ -60,7 +63,11 @@ const highlights = [
   "Role-based access",
 ]
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
   return (
     <div className="relative min-h-screen bg-background">
       {/* Background grid pattern */}
@@ -100,12 +107,18 @@ export default function Home() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="sm" asChild className="hidden text-sm sm:inline-flex">
-              <Link href="/sign-in">Log In</Link>
-            </Button>
-            <Button size="sm" asChild className="text-sm">
-              <Link href="/sign-up">Sign Up</Link>
-            </Button>
+            {session?.user ? (
+              <SignOutButton className="hidden text-sm sm:inline-flex" />
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" asChild className="hidden text-sm sm:inline-flex">
+                  <Link href="/sign-in">Log In</Link>
+                </Button>
+                <Button size="sm" asChild className="text-sm">
+                  <Link href="/sign-up">Sign Up</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -261,12 +274,18 @@ export default function Home() {
                 Start for free. No credit card required.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button size="lg" asChild>
-                  <Link href="/sign-up">Create Free Account</Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <Link href="/sign-in">Sign In</Link>
-                </Button>
+                {session?.user ? (
+                  <SignOutButton />
+                ) : (
+                  <>
+                    <Button size="lg" asChild>
+                      <Link href="/sign-up">Create Free Account</Link>
+                    </Button>
+                    <Button variant="outline" size="lg" asChild>
+                      <Link href="/sign-in">Sign In</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -284,8 +303,14 @@ export default function Home() {
             © {new Date().getFullYear()} Multimodal Chatbot. Built with Next.js + Better Auth.
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link href="/sign-in" className="hover:text-foreground">Log In</Link>
-            <Link href="/sign-up" className="hover:text-foreground">Sign Up</Link>
+            {session?.user ? (
+              <SignOutButton />
+            ) : (
+              <>
+                <Link href="/sign-in" className="hover:text-foreground">Log In</Link>
+                <Link href="/sign-up" className="hover:text-foreground">Sign Up</Link>
+              </>
+            )}
           </div>
         </div>
       </footer>

@@ -46,7 +46,7 @@ export default function SignUp() {
       setError(error.message || "Something went wrong")
       setLoading(false)
     } else {
-      router.push("/")
+      router.push(`/verify-email?email=${encodeURIComponent(email)}`)
     }
   }
 

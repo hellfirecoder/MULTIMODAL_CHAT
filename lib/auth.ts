@@ -2,8 +2,8 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { PrismaClient } from "./generated/prisma/client";
 import {prisma} from "./db"
+import {sendEmail} from "./email"
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
@@ -11,7 +11,21 @@ export const auth = betterAuth({
     }),
     emailAndPassword: {
         enabled: true,
+        requireEmailVerification: true,
+        autoSignInAfterVerification: true,
     },
+    emailVerification: {
+        sendOnSignUp: true, 
+        sendVerificationEmail: async ({ user, url }) => {
+    await sendEmail({
+      to: user.email,
+      subject: "Verify your email address",
+      html: `Click the link to verify your email: <a href="${url}">${url}</a>`,
+    });
+
+  },
+    },
+    
     socialProviders: {
         github: {
             clientId: process.env.GITHUB_CLIENT_ID!,
