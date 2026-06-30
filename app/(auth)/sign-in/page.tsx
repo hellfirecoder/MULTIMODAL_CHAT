@@ -29,6 +29,10 @@ export default function SignIn() {
     })
 
     if (error) {
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        router.push(`/verify-email?email=${encodeURIComponent(email)}`)
+        return
+      }
       setError(error.message || "Invalid email or password")
       setLoading(false)
     } else {
