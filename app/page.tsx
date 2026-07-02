@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { SignOutButton } from "./_components/sign-out-button"
 import Link from "next/link"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
@@ -16,6 +15,8 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react"
+import { currentUser } from "@/modules/authentication/actions"
+import { UserButton } from "@/modules/authentication/components/user-button"
 
 const navLinks = [
   { label: "Features", href: "#features" },
@@ -67,6 +68,7 @@ export default async function Home() {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
+  const user = await currentUser();
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -90,8 +92,11 @@ export default async function Home() {
               <div className="flex size-7 items-center justify-center rounded-md bg-foreground text-background">
                 <Sparkles className="size-4" />
               </div>
-              <span className="text-sm font-semibold tracking-tight">Multimodal</span>
+              <span className="text-sm font-semibold tracking-tight">
+                Multimodal
+              </span>
             </Link>
+
             <nav className="hidden items-center gap-1 md:flex">
               {navLinks.map((link) => (
                 <Link
@@ -108,10 +113,15 @@ export default async function Home() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             {session?.user ? (
-              <SignOutButton className="hidden text-sm sm:inline-flex" />
+              <UserButton user={user} />
             ) : (
               <>
-                <Button variant="ghost" size="sm" asChild className="hidden text-sm sm:inline-flex">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="hidden text-sm sm:inline-flex"
+                >
                   <Link href="/sign-in">Log In</Link>
                 </Button>
                 <Button size="sm" asChild className="text-sm">
@@ -149,8 +159,8 @@ export default async function Home() {
 
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button size="lg" asChild className="min-w-[160px] gap-2 text-base">
-                <Link href="/sign-up">
-                  Get Started
+                <Link href={session?.user ? "/chat" : "/sign-up"}>
+                  {session?.user ? "Start Chatting" : "Get Started"}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -209,7 +219,7 @@ export default async function Home() {
                 </div>
               </div>
               <div className="bg-black p-6 font-mono text-xs text-white/90 dark:bg-zinc-950">
-                <div className="text-muted-foreground">// Route any model</div>
+                <div className="text-muted-foreground">{"// Route any model"}</div>
                 <div className="mt-2">
                   <span className="text-purple-400">const</span>{" "}
                   <span className="text-blue-400">response</span>{" "}
@@ -220,7 +230,7 @@ export default async function Home() {
                   <span className="text-green-400">model</span>:{" "}
                   <span className="text-orange-400">&quot;claude-3-opus&quot;</span>,{"\n"}
                   {"  "}
-                  <span className="text-green-400">messages</span>: ["What do you see?"]{`
+                  <span className="text-green-400">messages</span>: [&quot;What do you see?&quot;]{`
                 `});
                 </div>
               </div>
@@ -271,11 +281,15 @@ export default async function Home() {
                 Ready to build with AI
               </h2>
               <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
-                Start for free. No credit card required.
+                {session?.user
+                  ? "Welcome back. Continue your conversation."
+                  : "Start for free. No credit card required."}
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 {session?.user ? (
-                  <SignOutButton />
+                  <Button size="lg" asChild>
+                    <Link href="/chat">Start Chatting</Link>
+                  </Button>
                 ) : (
                   <>
                     <Button size="lg" asChild>
@@ -304,7 +318,10 @@ export default async function Home() {
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             {session?.user ? (
-              <SignOutButton />
+              <>
+                <Link href="/" className="hover:text-foreground">Chat</Link>
+                <Link href="#features" className="hover:text-foreground">Features</Link>
+              </>
             ) : (
               <>
                 <Link href="/sign-in" className="hover:text-foreground">Log In</Link>

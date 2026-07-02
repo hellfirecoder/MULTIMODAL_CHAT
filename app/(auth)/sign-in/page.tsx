@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client"
+import { signIn } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,7 +23,7 @@ export default function SignIn() {
     setLoading(true)
     setError("")
 
-    const { error } = await authClient.signIn.email({
+    const { error } = await signIn.email({
       email,
       password,
     })
@@ -36,14 +36,14 @@ export default function SignIn() {
       setError(error.message || "Invalid email or password")
       setLoading(false)
     } else {
-      router.push("/")
+      router.push("/chat")
     }
   }
 
   const handleGitHubSignIn = async () => {
-    await authClient.signIn.social({
+    await signIn.social({
       provider: "github",
-      callbackURL: "/",
+      callbackURL: "/chat",
     })
   }
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { authClient } from "@/lib/auth-client"
+import { sendVerificationEmail } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 
 export function ResendVerification({
@@ -16,7 +16,7 @@ export function ResendVerification({
     setLoading(true)
     setStatus("idle")
 
-    const { error } = await authClient.sendVerificationEmail({
+    const { error } = await sendVerificationEmail({
       email,
     })
 

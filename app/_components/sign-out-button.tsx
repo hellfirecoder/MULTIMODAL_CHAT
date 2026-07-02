@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client"
+import { signOut } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -12,7 +12,7 @@ export function SignOutButton({ className }: { className?: string }) {
 
   const handleSignOut = async () => {
     setLoading(true)
-    const { error } = await authClient.signOut()
+    const { error } = await signOut()
     if (!error) {
       router.push("/sign-in")
       router.refresh()

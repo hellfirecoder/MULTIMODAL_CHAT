@@ -6,6 +6,7 @@ import {prisma} from "./db"
 import {sendEmail} from "./email"
 
 export const auth = betterAuth({
+    trustHost: true,
     database: prismaAdapter(prisma, {
         provider: "postgresql",
     }),
@@ -15,7 +16,8 @@ export const auth = betterAuth({
         autoSignInAfterVerification: true,
     },
     emailVerification: {
-        sendOnSignUp: true, 
+        sendOnSignUp: true,
+        callbackURL: "/chat",
         sendVerificationEmail: async ({ user, url }) => {
     await sendEmail({
       to: user.email,

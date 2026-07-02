@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client"
+import { signIn, signUp } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -36,7 +36,7 @@ export default function SignUp() {
 
     setLoading(true)
 
-    const { error } = await authClient.signUp.email({
+    const { error } = await signUp.email({
       name,
       email,
       password,
@@ -51,9 +51,9 @@ export default function SignUp() {
   }
 
   const handleGitHubSignUp = async () => {
-    await authClient.signIn.social({
+    await signIn.social({
       provider: "github",
-      callbackURL: "/",
+      callbackURL: "/chat",
     })
   }
 
